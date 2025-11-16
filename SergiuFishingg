@@ -1,0 +1,168 @@
+-- SUPER MODERN GREY GUI - by ChatGPT
+-- Includes shadow, hover animations, draggable bar, and glass effect
+
+local TweenService = game:GetService("TweenService")
+local UIS = game:GetService("UserInputService")
+local player = game.Players.LocalPlayer
+
+local gui = Instance.new("ScreenGui", player:WaitForChild("PlayerGui"))
+gui.Name = "SuperModernGUI"
+gui.ResetOnSpawn = false
+
+-- MAIN FRAME --------------------------------------------------------------
+
+local main = Instance.new("Frame", gui)
+main.Size = UDim2.new(0, 340, 0, 230)
+main.Position = UDim2.new(0.5, -170, 0.4, -115)
+main.BackgroundColor3 = Color3.fromRGB(50, 50, 50)
+main.BackgroundTransparency = 0.15
+main.BorderSizePixel = 0
+main.Active = true
+
+local roundMain = Instance.new("UICorner", main)
+roundMain.CornerRadius = UDim.new(0, 14)
+
+-- SHADOW ------------------------------------------------------------------
+
+local shadow = Instance.new("ImageLabel", main)
+shadow.Name = "Shadow"
+shadow.AnchorPoint = Vector2.new(0.5, 0.5)
+shadow.Position = UDim2.new(0.5, 0, 0.5, 0)
+shadow.Size = UDim2.new(1, 40, 1, 40)
+shadow.BackgroundTransparency = 1
+shadow.Image = "rbxassetid://6015897843"
+shadow.ImageColor3 = Color3.fromRGB(0, 0, 0)
+shadow.ImageTransparency = 0.5
+shadow.ZIndex = -1
+
+-- TOP BAR -----------------------------------------------------------------
+
+local topBar = Instance.new("Frame", main)
+topBar.Size = UDim2.new(1, 0, 0, 45)
+topBar.BackgroundColor3 = Color3.fromRGB(40, 40, 40)
+topBar.BackgroundTransparency = 0.1
+topBar.BorderSizePixel = 0
+topBar.Active = true
+
+local roundTop = Instance.new("UICorner", topBar)
+roundTop.CornerRadius = UDim.new(0, 14)
+
+-- TITLE -------------------------------------------------------------------
+
+local title = Instance.new("TextLabel", topBar)
+title.Size = UDim2.new(1, -60, 1, 0)
+title.Position = UDim2.new(0, 15, 0, 0)
+title.BackgroundTransparency = 1
+title.Text = "SERGIU AUTO FISHING"
+title.Font = Enum.Font.GothamBold
+title.TextColor3 = Color3.fromRGB(230, 230, 230)
+title.TextSize = 18
+title.TextXAlignment = Enum.TextXAlignment.Left
+
+-- MINIMIZE BUTTON ---------------------------------------------------------
+
+local minBtn = Instance.new("TextButton", topBar)
+minBtn.Size = UDim2.new(0, 40, 0, 28)
+minBtn.Position = UDim2.new(1, -50, 0.5, -14)
+minBtn.BackgroundColor3 = Color3.fromRGB(90, 90, 90)
+minBtn.BackgroundTransparency = 0.15
+minBtn.BorderSizePixel = 0
+minBtn.Text = "-"
+minBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+minBtn.Font = Enum.Font.GothamBold
+minBtn.TextScaled = true
+
+local rMin = Instance.new("UICorner", minBtn)
+rMin.CornerRadius = UDim.new(0, 8)
+
+-- CONTENT FRAME -----------------------------------------------------------
+
+local content = Instance.new("Frame", main)
+content.Size = UDim2.new(1, 0, 1, -45)
+content.Position = UDim2.new(0, 0, 0, 45)
+content.BackgroundTransparency = 1
+
+-- START BUTTON ------------------------------------------------------------
+
+local startBtn = Instance.new("TextButton", content)
+startBtn.Size = UDim2.new(1, -40, 0, 55)
+startBtn.Position = UDim2.new(0, 20, 0, 20)
+startBtn.BackgroundColor3 = Color3.fromRGB(120, 120, 120)
+startBtn.BorderSizePixel = 0
+startBtn.Text = "START AUTO FISHING"
+startBtn.Font = Enum.Font.GothamBold
+startBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+startBtn.TextSize = 18
+
+local rStart = Instance.new("UICorner", startBtn)
+rStart.CornerRadius = UDim.new(0, 12)
+
+---------------------------------------------------------------------------
+-- HOVER ANIMATIONS FOR BUTTONS
+---------------------------------------------------------------------------
+
+local function addHover(button)
+    local normal = {BackgroundTransparency = 0.15}
+    local hover = {BackgroundTransparency = 0}
+
+    button.MouseEnter:Connect(function()
+        TweenService:Create(button, TweenInfo.new(0.15), hover):Play()
+    end)
+
+    button.MouseLeave:Connect(function()
+        TweenService:Create(button, TweenInfo.new(0.15), normal):Play()
+    end)
+end
+
+addHover(startBtn)
+addHover(minBtn)
+
+---------------------------------------------------------------------------
+-- DRAGGING SYSTEM
+---------------------------------------------------------------------------
+
+local dragging = false
+local dragStart, startPos
+
+topBar.InputBegan:Connect(function(input)
+    if input.UserInputType == Enum.UserInputType.MouseButton1 then
+        dragging = true
+        dragStart = input.Position
+        startPos = main.Position
+    end
+end)
+
+topBar.InputEnded:Connect(function(input)
+    if input.UserInputType == Enum.UserInputType.MouseButton1 then
+        dragging = false
+    end
+end)
+
+UIS.InputChanged:Connect(function(input)
+    if dragging and input.UserInputType == Enum.UserInputType.MouseMovement then
+        local delta = input.Position - dragStart
+        main.Position = UDim2.new(
+            startPos.X.Scale, startPos.X.Offset + delta.X,
+            startPos.Y.Scale, startPos.Y.Offset + delta.Y
+        )
+    end
+end)
+
+---------------------------------------------------------------------------
+-- MINIMIZE / MAXIMIZE
+---------------------------------------------------------------------------
+
+local minimized = false
+
+minBtn.MouseButton1Click:Connect(function()
+    minimized = not minimized
+    if minimized then
+        content.Visible = false
+        TweenService:Create(main, TweenInfo.new(0.25), {Size = UDim2.new(0, 340, 0, 45)}):Play()
+        minBtn.Text = "+"
+    else
+        content.Visible = true
+        TweenService:Create(main, TweenInfo.new(0.25), {Size = UDim2.new(0, 340, 0, 230)}):Play()
+        minBtn.Text = "-"
+    end
+end)
